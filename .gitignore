@@ -2,3 +2,4 @@
 node_modules/
 uploads/
 *.log
+loja_virtual_backup.sql
