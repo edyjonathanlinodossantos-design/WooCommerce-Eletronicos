@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Painel Administrativo</title>
+
+<style>
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f4f4;
+    padding:20px;
+}
+
+.container{
+
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+
+}
+
+input, textarea, button{
+
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+
+}
+
+button{
+
+    background:#0066cc;
+    color:white;
+    border:none;
+    cursor:pointer;
+
+}
+
+button:hover{
+
+    background:#004c99;
+
+}
+
+.produto{
+
+    border:1px solid #ddd;
+    padding:15px;
+    margin-top:15px;
+    border-radius:8px;
+
+}
+
+.produto img{
+
+    width:150px;
+
+}
+
+.excluir{
+
+    background:#cc0000;
+
+}
+
+.editar{
+
+    background:#28a745;
+
+}
+
+.estoque {
+    font-weight: bold;
+}
+
+#dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+#dashboard > div {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+#dashboard strong {
+    display: block;
+    margin-bottom: 10px;
+}
+
+#dashboard p {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+
+    #dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+.estoque-normal {
+    color: green;
+}
+
+.estoque-baixo {
+    color: orange;
+}
+
+.estoque-zero {
+    color: red;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<button onclick="logout()">🚪 Sair</button>
+
+<button onclick="verPerfil()">👤 Meu Perfil</button>
+
+<div id="perfil"></div>
+
+<div class="container">
+
+
+<h1>
+Painel Administrativo
+</h1>
+
+
+<h2>
+Cadastrar Produto
+</h2>
+
+
+<input id="nome" placeholder="Nome">
+
+<textarea id="descricao" placeholder="Descrição"></textarea>
+
+
+<input id="preco" 
+type="number"
+step="0.01"
+placeholder="Preço">
+
+
+<input id="estoque"
+type="number"
+placeholder="Estoque">
+
+
+<input id="categoria"
+placeholder="Categoria">
+
+<label>
+Imagem do produto
+</label>
+
+<input
+type="file"
+id="imagem"
+accept="image/*">
+
+<button id="botaoSalvar" onclick="salvarProduto()">
+    Cadastrar Produto
+</button>
+
+<h2>📊 Resumo do Estoque</h2>
+
+<div id="dashboard">
+    <div>
+        <strong>📦 Total de produtos</strong>
+        <p id="totalProdutos">0</p>
+    </div>
+
+    <div>
+        <strong>🟢 Estoque normal</strong>
+        <p id="estoqueNormal">0</p>
+    </div>
+
+    <div>
+        <strong>🟠 Estoque baixo</strong>
+        <p id="estoqueBaixo">0</p>
+    </div>
+
+    <div>
+        <strong>🔴 Sem estoque</strong>
+        <p id="semEstoque">0</p>
+    </div>
+
+</div>
+
+<hr>
+
+<h2>📦 Resumo dos Pedidos</h2>
+
+<div id="dashboardPedidos">
+
+    <div>
+        <strong>📦 Total de pedidos</strong>
+        <p id="totalPedidos">0</p>
+    </div>
+
+    <div>
+        <strong>🟡 Pendentes</strong>
+        <p id="pedidosPendentes">0</p>
+    </div>
+
+    <div>
+        <strong>🟢 Pagos</strong>
+        <p id="pedidosPagos">0</p>
+    </div>
+
+    <div>
+        <strong>📦 Enviados</strong>
+        <p id="pedidosEnviados">0</p>
+    </div>
+
+    <div>
+        <strong>✅ Concluídos</strong>
+        <p id="pedidosConcluidos">0</p>
+    </div>
+
+    <div>
+        <strong>🔴 Cancelados</strong>
+        <p id="pedidosCancelados">0</p>
+    </div>
+
+</div>
+
+<hr>
+
+<h2>
+produtos cadastrados
+</h2>
+
+<input
+    type="text"
+    id="pesquisaProduto"
+    placeholder="🔍 Pesquisar produto..."
+    oninput="filtrarProdutos()">
+
+<select
+    id="filtroCategoria"
+    onchange="filtrarProdutos()">
+
+    <option value="">
+        Todas as categorias
+    </option>
+
+    <option value="Smartphones">
+        Smartphones
+    </option>
+
+    <option value="Notebooks">
+        Notebooks
+    </option>
+
+    <option value="TVs">
+        TVs
+    </option>
+
+    <option value="Games">
+        Games
+    </option>
+
+    <option value="Áudio">
+        Áudio
+    </option>
+
+    <option value="Acessórios">
+        Acessórios
+    </option>
+
+</select>
+
+<select
+    id="filtroEstoque"
+    onchange="filtrarProdutos()">
+
+    <option value="">
+        Todos os estoques
+    </option>
+
+    <option value="normal">
+        🟢 Estoque normal
+    </option>
+
+    <option value="baixo">
+        🟠 Estoque baixo
+    </option>
+
+    <option value="sem">
+        🔴 Sem estoque
+    </option>
+
+</select>
+
+<div id="listaProdutos">
+
+Carregando...
+
+</div>
+
+
+</div>
+
+<!-- =========================
+     PEDIDOS
+========================= -->
+
+<section class="painel-pedidos">
+
+    <h2>📦 Pedidos</h2>
+
+    <div id="listaPedidos">
+        Carregando pedidos...
+    </div>
+
+</section>
+
+<script>
+
+async function carregarPedidos() {
+
+    const lista = document.getElementById("listaPedidos");
+
+    if (!lista) return;
+
+    try {
+
+        const resposta = await fetch("/api/pedidos");
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar pedidos");
+        }
+
+        const pedidos = await resposta.json();
+        
+        // Atualiza o resumo dos pedidos
+
+document.getElementById("totalPedidos").textContent =
+    pedidos.length;
+
+document.getElementById("pedidosPendentes").textContent =
+    pedidos.filter(p => p.status === "Pendente").length;
+
+document.getElementById("pedidosPagos").textContent =
+    pedidos.filter(p => p.status === "Pago").length;
+
+document.getElementById("pedidosEnviados").textContent =
+    pedidos.filter(p => p.status === "Enviado").length;
+
+document.getElementById("pedidosConcluidos").textContent =
+    pedidos.filter(p => p.status === "Concluído").length;
+
+document.getElementById("pedidosCancelados").textContent =
+    pedidos.filter(p => p.status === "Cancelado").length;
+
+        lista.innerHTML = "";
+
+        if (pedidos.length === 0) {
+
+            lista.innerHTML =
+                "<p>Nenhum pedido encontrado.</p>";
+
+            return;
+        }
+
+        pedidos.forEach(pedido => {
+
+            let itensHTML = "";
+
+            pedido.itens.forEach(item => {
+
+                itensHTML += `
+                    <li>
+                        ${item.nome_produto}
+                        — ${item.quantidade}x
+                        — R$ ${Number(item.preco)
+                            .toFixed(2)
+                            .replace(".", ",")}
+                    </li>
+                `;
+
+            });
+
+            lista.innerHTML += `
+
+                <div class="pedido-card">
+
+                    <h3>
+                        📦 Pedido #${pedido.id}
+                    </h3>
+
+                    <p>
+                        <strong>Cliente:</strong>
+                        ${pedido.nome_cliente}
+                    </p>
+
+                    <p>
+    <strong>E-mail:</strong>
+    ${pedido.email_cliente}
+</p>
+
+<p>
+    <strong>📞 Telefone:</strong>
+    ${pedido.telefone_cliente}
+</p>
+
+<h4>📍 Endereço de entrega</h4>
+
+<p>
+    <strong>CEP:</strong>
+    ${pedido.cep}
+</p>
+
+<p>
+    <strong>Rua:</strong>
+    ${pedido.endereco}
+</p>
+
+<p>
+    <strong>Número:</strong>
+    ${pedido.numero}
+</p>
+
+<p>
+    <strong>Bairro:</strong>
+    ${pedido.bairro}
+</p>
+
+<p>
+    <strong>Cidade:</strong>
+    ${pedido.cidade}
+</p>
+
+<p>
+    <strong>Estado:</strong>
+    ${pedido.estado}
+</p>
+
+<p>
+    <strong>💳 Pagamento:</strong>
+    ${pedido.pagamento}
+</p>
+
+                    <p>
+    <strong>Status:</strong>
+
+    <select
+        onchange="alterarStatusPedido(${pedido.id}, this.value)"
+    >
+
+        <option value="Pendente"
+            ${pedido.status === "Pendente" ? "selected" : ""}>
+            🟡 Pendente
+        </option>
+
+        <option value="Pago"
+            ${pedido.status === "Pago" ? "selected" : ""}>
+            🟢 Pago
+        </option>
+
+        <option value="Enviado"
+            ${pedido.status === "Enviado" ? "selected" : ""}>
+            📦 Enviado
+        </option>
+
+        <option value="Concluído"
+            ${pedido.status === "Concluído" ? "selected" : ""}>
+            ✅ Concluído
+        </option>
+
+        <option value="Cancelado"
+            ${pedido.status === "Cancelado" ? "selected" : ""}>
+            🔴 Cancelado
+        </option>
+
+    </select>
+
+</p>
+
+                    <p>
+                        <strong>Total:</strong>
+                        R$ ${Number(pedido.total)
+                            .toFixed(2)
+                            .replace(".", ",")}
+                    </p>
+
+                    <p>
+                        <strong>Produtos:</strong>
+                    </p>
+
+                    <ul>
+                        ${itensHTML}
+                    </ul>
+
+                    <hr>
+
+                </div>
+
+            `;
+
+        });
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        lista.innerHTML =
+            "<p>Erro ao carregar pedidos.</p>";
+
+    }
+
+}
+
+async function verificarToken() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+
+        window.location.href = "admin-login.html";
+
+        return false;
+    }
+
+    try {
+
+        const resposta = await fetch(
+            "/api/admin/perfil",
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+
+            localStorage.removeItem("token");
+
+            alert(
+                "Sua sessão expirou. Faça login novamente."
+            );
+
+            window.location.href = "admin-login.html";
+
+            return false;
+        }
+
+        return true;
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao verificar sessão:",
+            erro
+        );
+
+        return false;
+    }
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "admin-login.html";
+}
+
+async function verPerfil() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        window.location.href = "admin-login.html";
+        return;
+    }
+
+    try {
+
+        const resposta = await fetch("/api/admin/perfil", {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.mensagem || "Erro ao carregar perfil.");
+            return;
+        }
+
+        document.getElementById("perfil").innerHTML = `
+            <h3>👤 Perfil do Administrador</h3>
+            <p><strong>Nome:</strong> ${dados.administrador.nome}</p>
+            <p><strong>E-mail:</strong> ${dados.administrador.email}</p>
+        `;
+
+    } catch (erro) {
+
+        console.error(erro);
+        alert("Erro ao conectar com o servidor.");
+
+    }
+}
+
+const token = localStorage.getItem("token");
+
+
+if(!token){
+
+    window.location.href="admin-login.html";
+
+}
+
+
+let editando=false;
+
+let idProduto=null;
+
+async function enviarImagem(){
+
+    const arquivo =
+    document.getElementById("imagem").files[0];
+
+
+    if(!arquivo){
+
+        return "";
+
+    }
+
+
+    const formData = new FormData();
+
+
+    formData.append(
+        "imagem",
+        arquivo
+    );
+
+
+    const resposta = await fetch(
+
+        "https://woocommerce-eletronicos-production.up.railway.app/api/admin/upload",
+
+        {
+
+            method:"POST",
+
+            headers:{
+
+                "Authorization":
+                "Bearer " + token
+
+            },
+
+            body:formData
+
+        }
+
+    );
+
+
+    const dados =
+    await resposta.json();
+
+
+    return dados.arquivo;
+
+}
+
+async function salvarProduto(){
+
+    const produto = {
+
+        nome:
+        document.getElementById("nome").value,
+
+        descricao:
+        document.getElementById("descricao").value,
+
+        preco:
+        Number(document.getElementById("preco").value),
+
+        estoque:
+        Number(document.getElementById("estoque").value),
+
+        categoria:
+        document.getElementById("categoria").value,
+
+        imagem: await enviarImagem()
+
+    };
+
+
+    let url =
+    "https://woocommerce-eletronicos-production.up.railway.app/api/admin/produtos";
+
+
+    let metodo="POST";
+
+
+    if(editando){
+
+        url += "/" + idProduto;
+
+        metodo="PUT";
+
+    }
+
+
+    try{
+
+
+        const resposta = await fetch(
+
+            url,
+
+            {
+
+                method:metodo,
+
+                headers:{
+
+                    "Content-Type":"application/json",
+
+                    "Authorization":
+                    "Bearer " + token
+
+                },
+
+
+                body:
+                JSON.stringify(produto)
+
+            }
+
+        );
+
+
+        const dados =
+        await resposta.json();
+
+
+        if(resposta.ok){
+
+
+            alert(
+            editando ?
+            "Produto atualizado com sucesso!" :
+            "Produto cadastrado com sucesso!"
+            );
+
+
+            limparFormulario();
+
+
+            await  carregarProdutos();
+
+
+        }else{
+
+
+            alert(
+            dados.mensagem ||
+            "Erro ao salvar produto"
+            );
+
+
+        }
+
+
+    }catch(erro){
+
+
+        alert(
+        "Erro: " + erro.message
+        );
+
+
+    }
+
+
+}
+
+async function alterarStatusPedido(id, status) {
+
+    try {
+
+        const resposta = await fetch(
+            `/api/pedidos/${id}/status`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+
+            throw new Error(
+                dados.mensagem || "Erro ao atualizar status."
+            );
+
+        }
+
+        alert(
+            "Status do pedido #" +
+            id +
+            " atualizado para: " +
+            status
+        );
+
+        carregarPedidos();
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        alert(
+            "Não foi possível atualizar o status."
+        );
+
+        carregarPedidos();
+
+    }
+
+}
+
+
+async function carregarProdutos(){
+
+
+    try{
+
+
+        const resposta =
+        await fetch(
+
+            "https://woocommerce-eletronicos-production.up.railway.app/api/admin/produtos",
+
+            {
+
+                headers:{
+
+                    "Authorization":
+                    "Bearer " + token
+
+                }
+
+            }
+
+        );
+
+
+
+        const produtos =
+        await resposta.json();
+
+        const total = produtos.length;
+
+const normal = produtos.filter(
+    produto => Number(produto.estoque) >= 4
+).length;
+
+const baixo = produtos.filter(
+    produto =>
+        Number(produto.estoque) >= 1 &&
+        Number(produto.estoque) <= 3
+).length;
+
+const semEstoque = produtos.filter(
+    produto => Number(produto.estoque) === 0
+).length;
+
+document.getElementById("totalProdutos").textContent = total;
+document.getElementById("estoqueNormal").textContent = normal;
+document.getElementById("estoqueBaixo").textContent = baixo;
+document.getElementById("semEstoque").textContent = semEstoque;
+
+        const lista =
+        document.getElementById(
+        "listaProdutos"
+        );
+
+
+
+        lista.innerHTML="";
+
+
+
+        produtos.forEach(produto=>{
+
+            lista.innerHTML += `
+
+
+<div class="produto" data-categoria="${produto.categoria}">
+
+
+<h3>
+${produto.nome}
+</h3>
+
+
+<p>
+${produto.descricao}
+</p>
+
+
+<p>
+Preço:
+R$ ${Number(produto.preco)
+.toFixed(2)}
+</p>
+
+
+<p>
+<strong>Estoque:</strong>
+<span class="estoque"
+      data-estoque="${produto.estoque}">
+    ${produto.estoque}
+</span>
+</p>
+
+<p>
+<strong>🏷️ Categoria:</strong>
+${produto.categoria}
+</p>
+
+${produto.imagem ?
+
+`
+
+<img src="https://woocommerce-eletronicos-production.up.railway.app/uploads/${produto.imagem}">
+
+`
+
+:
+
+""
+
+}
+
+
+<br>
+
+
+<button 
+class="editar"
+onclick="editarProduto(${produto.id})">
+
+Editar
+
+</button>
+
+
+<button
+class="excluir"
+onclick="excluirProduto(${produto.id})">
+
+Excluir
+
+</button>
+
+
+
+</div>
+
+
+`;
+
+        });
+
+        atualizarStatusEstoque();
+
+    }catch(erro){
+
+        alert(
+        "Erro ao carregar produtos: "
+        + erro.message
+        );
+
+
+    }
+
+
+}
+
+async function editarProduto(id){
+
+    try{
+
+        const resposta = await fetch(
+            "https://woocommerce-eletronicos-production.up.railway.app/api/admin/produtos/" + id,
+            {
+                headers:{
+                    "Authorization":
+                    "Bearer " + token
+                }
+            }
+        );
+
+
+        const produto = await resposta.json();
+
+
+        document.getElementById("nome").value =
+        produto.nome;
+
+
+        document.getElementById("descricao").value =
+        produto.descricao;
+
+
+        document.getElementById("preco").value =
+        produto.preco;
+
+
+        document.getElementById("estoque").value =
+        produto.estoque;
+
+
+        document.getElementById("categoria").value =
+        produto.categoria;
+
+
+        editando=true;
+
+        idProduto=id;
+
+
+        document.getElementById("botaoSalvar").innerText =
+"Salvar Alterações";
+
+
+        window.scrollTo({
+            top:0,
+            behavior:"smooth"
+        });
+
+
+
+    }catch(erro){
+
+        alert(
+        "Erro ao editar produto: "
+        + erro.message
+        );
+
+    }
+
+}
+
+
+
+
+async function excluirProduto(id){
+
+
+    if(
+    !confirm(
+    "Deseja excluir este produto?"
+    )
+    ){
+
+        return;
+
+    }
+
+
+
+    try{
+
+
+        const resposta = await fetch(
+
+            "https://woocommerce-eletronicos-production.up.railway.app/api/admin/produtos/" + id,
+
+            {
+
+                method:"DELETE",
+
+                headers:{
+
+                    "Authorization":
+                    "Bearer " + token
+
+                }
+
+            }
+
+        );
+
+
+
+        if(resposta.ok){
+
+
+            alert(
+            "Produto excluído!"
+            );
+
+
+            carregarProdutos();
+
+
+        }else{
+
+
+            alert(
+            "Erro ao excluir produto"
+            );
+
+
+        }
+
+
+    }catch(erro){
+
+
+        alert(
+        erro.message
+        );
+
+
+    }
+
+}
+
+
+
+
+function limparFormulario(){
+
+
+    document.getElementById("nome").value="";
+
+
+    document.getElementById("descricao").value="";
+
+
+    document.getElementById("preco").value="";
+
+
+    document.getElementById("estoque").value="";
+
+
+    document.getElementById("categoria").value="";
+
+
+    editando=false;
+
+
+    idProduto=null;
+
+
+    document.getElementById("botaoSalvar").innerText =
+"Cadastrar Produto";
+
+
+}
+
+
+
+
+
+verificarToken().then((valido) => {
+
+    if (!valido) return;
+
+    carregarProdutos();
+    carregarPedidos();
+
+});
+
+function filtrarProdutos() {
+
+    const pesquisa =
+        document
+        .getElementById("pesquisaProduto")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const categoria =
+        document
+        .getElementById("filtroCategoria")
+        .value;
+
+    const filtroEstoque =
+    document
+    .getElementById("filtroEstoque")
+    .value;
+
+    const cards =
+    document.querySelectorAll(".produto")
+
+    cards.forEach(card => {
+
+    const estoque =
+    Number(
+        card
+        .querySelector(".estoque")
+        .dataset.estoque
+    );
+
+        const nome =
+            card
+            .querySelector("h3")
+            .innerText
+            .toLowerCase();
+
+        const textoCategoria =
+    card.dataset.categoria;
+
+        const encontrouNome =
+            nome.includes(pesquisa);
+
+        const encontrouCategoria =
+            categoria === "" ||
+            textoCategoria.includes(categoria);
+
+        let encontrouEstoque = true;
+
+if (filtroEstoque === "normal") {
+
+    encontrouEstoque = estoque >= 4;
+
+}
+
+if (filtroEstoque === "baixo") {
+
+    encontrouEstoque =
+        estoque >= 1 &&
+        estoque <= 3;
+
+}
+
+if (filtroEstoque === "sem") {
+
+    encontrouEstoque =
+        estoque === 0;
+
+}
+
+         if (
+    encontrouNome &&
+    encontrouCategoria &&
+    encontrouEstoque
+) {
+
+            card.style.display = "";
+
+        } else {
+
+            card.style.display = "none";
+
+        }
+
+    });
+
+}
+
+function atualizarStatusEstoque() {
+
+    const estoques =
+        document.querySelectorAll(".estoque");
+
+    estoques.forEach(elemento => {
+
+        const quantidade =
+            Number(elemento.dataset.estoque);
+
+        elemento.classList.remove(
+            "estoque-normal",
+            "estoque-baixo",
+            "estoque-zero"
+        );
+
+        if (quantidade === 0) {
+
+            elemento.classList.add(
+                "estoque-zero"
+            );
+
+        } else if (quantidade <= 5) {
+
+            elemento.classList.add(
+                "estoque-baixo"
+            );
+
+        } else {
+
+            elemento.classList.add(
+                "estoque-normal"
+            );
+
+        }
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+
+</html>
